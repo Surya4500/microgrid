@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Smart Micro-Grid Dashboard</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    body {
+      font-family: Arial;
+      background: linear-gradient(to right, #1e3c72, #2a5298);
+      color: white;
+      text-align: center;
+      padding: 20px;
+    }
+    .box {
+      background: rgba(255,255,255,0.1);
+      padding: 20px;
+      border-radius: 15px;
+      margin: 15px auto;
+      width: 320px;
+      backdrop-filter: blur(10px);
+    }
+    button {
+      padding: 8px 15px;
+      border: none;
+      border-radius: 5px;
+      background: #00c853;
+      color: white;
+      cursor: pointer;
+    }
+    button:hover {
+      background: #009624;
+    }
+    input {
+      padding: 5px;
+      margin: 5px;
+    }
+    canvas {
+      background: white;
+      border-radius: 10px;
+    }
+  </style>
+</head>
+
+<body>
+
+<h1>⚡ Smart Micro-Grid Energy Trading Platform</h1>
+
+<div class="box">
+  <h2>Select Role</h2>
+  <button onclick="showProducer()">Producer</button>
+  <button onclick="showConsumer()">Consumer</button>
+</div>
+
+<!-- Producer Panel -->
+<div id="producerPanel" class="box" style="display:none;">
+  <h2>🏠 Producer Dashboard</h2>
+  <p>Energy Available: <b><span id="producerEnergy">30</span></b> Units</p>
+  <p>Wallet Balance: ₹<b><span id="producerWallet">0</span></b></p>
+  <label>Set Price per Unit (₹):</label>
+  <input type="number" id="priceInput" value="6">
+</div>
+
+<!-- Consumer Panel -->
+<div id="consumerPanel" class="box" style="display:none;">
+  <h2>🏠 Consumer Dashboard</h2>
+  <p>Wallet Balance: ₹<b><span id="consumerWallet">300</span></b></p>
+  <input type="number" id="buyUnits" placeholder="Enter Units">
+  <button onclick="buyEnergy()">Buy Energy</button>
+</div>
+
+<div class="box">
+  <h2>📊 Energy Trading Graph</h2>
+  <canvas id="energyChart" width="300" height="200"></canvas>
+</div>
+
+<script>
+
+let producerEnergy = 30;
+let producerWallet = 0;
+let consumerWallet = 300;
+
+let energyHistory = [];
+
+function showProducer() {
+  document.getElementById("producerPanel").style.display = "block";
+  document.getElementById("consumerPanel").style.display = "none";
+}
+
+function showConsumer() {
+  document.getElementById("consumerPanel").style.display = "block";
+  document.getElementById("producerPanel").style.display = "none";
+}
+
+function buyEnergy() {
+
+  let units = parseInt(document.getElementById("buyUnits").value);
+  let pricePerUnit = parseInt(document.getElementById("priceInput").value);
+
+  if (units > 0 && units <= producerEnergy) {
+
+    let totalPrice = units * pricePerUnit;
+
+    if (consumerWallet >= totalPrice) {
+
+      producerEnergy -= units;
+      producerWallet += totalPrice;
+      consumerWallet -= totalPrice;
+
+      document.getElementById("producerEnergy").innerText = producerEnergy;
+      document.getElementById("producerWallet").innerText = producerWallet;
+      document.getElementById("consumerWallet").innerText = consumerWallet;
+
+      energyHistory.push(units);
+      updateChart();
+
+      alert("Transaction Successful! Blockchain Txn ID: TXN" + Math.floor(Math.random() * 1000000));
+
+    } else {
+      alert("Not enough balance!");
+    }
+
+  } else {
+    alert("Invalid energy units!");
+  }
+}
+
+let ctx = document.getElementById("energyChart").getContext("2d");
+
+let chart = new Chart(ctx, {
+  type: 'bar',
+  data: {
+    labels: [],
+    datasets: [{
+      label: 'Energy Units Traded',
+      data: [],
+      backgroundColor: '#00e676'
+    }]
+  },
+  options: {
+    scales: {
+      y: { beginAtZero: true }
+    }
+  }
+});
+
+function updateChart() {
+  chart.data.labels.push("Trade " + energyHistory.length);
+  chart.data.datasets[0].data.push(energyHistory[energyHistory.length - 1]);
+  chart.update();
+}
+
+</script>
+
+</body>
+</html>
